@@ -1,0 +1,560 @@
+.debate-arena {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f5f5f5;
+  gap: 20px;
+}
+
+/* 思考中动画 */
+.thinking-dots span {
+  animation: thinking 1.4s infinite ease-in-out;
+  animation-fill-mode: both;
+  display: inline-block;
+}
+
+.thinking-dots span:nth-child(1) {
+  animation-delay: -0.32s;
+}
+
+.thinking-dots span:nth-child(2) {
+  animation-delay: -0.16s;
+}
+
+.thinking-dots span:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes thinking {
+  0%, 80%, 100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 控制面板样式 */
+.control-panel {
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  flex-shrink: 0;
+}
+
+.control-panel h3 {
+  margin: 0 0 16px 0;
+  color: #333;
+  font-size: 1.2em;
+}
+
+/* 辩题输入区域 */
+.topic-input-container {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.topic-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.topic-input {
+  flex: 1;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease;
+}
+
+.topic-input:focus {
+  outline: none;
+  border-color: #2196F3;
+  box-shadow: 0 0 0 2px rgba(33,150,243,0.2);
+}
+
+.preset-button {
+  padding: 12px 16px;
+  border: 1px solid #2196F3;
+  border-radius: 6px;
+  background-color: #e3f2fd;
+  color: #1976D2;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.preset-button:hover:not(:disabled) {
+  background-color: #2196F3;
+  color: white;
+  transform: translateY(-1px);
+}
+
+.preset-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 预设辩题下拉框 */
+.preset-topics-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 1000;
+  margin-top: 4px;
+}
+
+.preset-topics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.close-preset {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  color: #666;
+  padding: 4px;
+  border-radius: 3px;
+}
+
+.close-preset:hover {
+  background-color: #e9ecef;
+  color: #333;
+}
+
+.preset-topics-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.preset-topic-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: background-color 0.2s ease;
+}
+
+.preset-topic-item:hover {
+  background-color: #f8f9fa;
+}
+
+.preset-topic-item:last-child {
+  border-bottom: none;
+}
+
+/* 辩论内容区域 */
+.debate-area {
+  flex: 1;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 20px;
+  overflow-y: auto;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  min-height: 400px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+}
+
+.empty-state h3 {
+  font-size: 1.5em;
+  margin-bottom: 16px;
+  color: #333;
+}
+
+.debate-round {
+  margin-bottom: 20px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 15px;
+}
+
+.debate-round:last-child {
+  border-bottom: none;
+}
+
+.round-header {
+  text-align: center;
+  color: #666;
+  margin-bottom: 15px;
+  font-weight: bold;
+  font-size: 1.1em;
+  padding: 8px;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+}
+
+.debate-pair {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px 0;
+  gap: 20px;
+}
+
+.message {
+  padding: 15px;
+  border-radius: 8px;
+  position: relative;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease;
+}
+
+.message:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.message.for {
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196F3;
+  width: 45%;
+}
+
+.message.against {
+  background-color: #fce4ec;
+  border-left: 4px solid #e91e63;
+  width: 45%;
+}
+
+.message.summary {
+  background-color: #f0f4c3;
+  border-left: 4px solid #cddc39;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.message.judgment {
+  background-color: #d1c4e9;
+  border-left: 4px solid #9c27b0;
+  width: 100%;
+  margin: 10px 0;
+  text-align: center;
+  font-weight: bold;
+}
+
+.side-label {
+  font-size: 0.9em;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.timestamp {
+  font-size: 0.8em;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.content {
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* 日志区域 */
+.logs-container {
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+  height: 200px;
+}
+
+.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: #2196F3;
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #1976D2;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #388E3C;
+  transform: translateY(-1px);
+}
+
+.btn-summary {
+  background-color: #FF9800;
+  color: white;
+}
+
+.btn-summary:hover:not(:disabled) {
+  background-color: #F57C00;
+  transform: translateY(-1px);
+}
+
+.btn-judgment {
+  background-color: #9C27B0;
+  color: white;
+}
+
+.btn-judgment:hover:not(:disabled) {
+  background-color: #7B1FA2;
+  transform: translateY(-1px);
+}
+
+.btn-reset {
+  background-color: #f44336;
+  color: white;
+}
+
+.btn-reset:hover:not(:disabled) {
+  background-color: #d32f2f;
+  transform: translateY(-1px);
+}
+
+.warning {
+  margin-top: 12px;
+  padding: 10px;
+  background-color: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 4px;
+  color: #856404;
+  font-size: 0.9em;
+}
+
+.event-log {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.event-log h4 {
+  margin: 0 0 12px 0;
+  color: #333;
+  font-size: 1em;
+}
+
+.log-content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.log-entry {
+  margin: 4px 0;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e9ecef;
+  font-size: 0.85em;
+  color: #495057;
+  background-color: white;
+  border-radius: 3px;
+}
+
+.log-entry:last-child {
+  border-bottom: none;
+}
+
+.api-log {
+  flex: 1;
+  padding: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.api-log h4 {
+  margin: 0 0 12px 0;
+  color: #333;
+  font-size: 1em;
+}
+
+.api-log-content {
+  flex: 1;
+  overflow-y: auto;
+  background-color: #f8f8f8;
+  border-radius: 4px;
+  padding: 8px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8em;
+}
+
+.api-log-entry {
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background-color: white;
+}
+
+.api-log-entry.request {
+  background-color: #e8f5e9;
+  border-color: #4caf50;
+}
+
+.api-log-entry.response {
+  background-color: #fff3e0;
+  border-color: #ff9800;
+}
+
+.api-log-entry pre {
+  margin: 8px 0 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.9em;
+}
+
+/* 响应式设计 */
+@media (max-width: 1200px) {
+  .logs-container {
+    flex-direction: column;
+    height: auto;
+  }
+  
+  .event-log,
+  .api-log {
+    height: 150px;
+  }
+  
+  .debate-pair {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .message.for,
+  .message.against {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .debate-arena {
+    padding: 10px;
+    gap: 15px;
+  }
+  
+  .topic-input-wrapper {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .preset-button {
+    width: 100%;
+  }
+  
+  .button-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .button-group button {
+    width: 100%;
+  }
+  
+  .logs-container {
+    flex-direction: column;
+    height: auto;
+  }
+  
+  .event-log,
+  .api-log {
+    height: 120px;
+  }
+}
+
+/* 动画效果 */
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.debate-round {
+  animation: slideInUp 0.3s ease-out;
+}
+
+/* 加载状态 */
+.loading {
+  color: #666;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loading::before {
+  content: '⏳';
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

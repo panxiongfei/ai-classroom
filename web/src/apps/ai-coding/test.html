@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>测试数据洞察报告</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Ubuntu,'Helvetica Neue',Arial,'Noto Sans',sans-serif;line-height:1.6;color:#2c3e50;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh}
+.container{max-width:1200px;margin:0 auto;background:#fff;box-shadow:0 20px 40px rgba(0,0,0,.12)}
+.header{background:linear-gradient(135deg,#2c3e50 0%,#34495e 100%);color:#fff;padding:28px 20px;text-align:center}
+.header h1{font-size:28px;margin-bottom:8px}
+.header .subtitle{opacity:.9}
+.nav-bar{background:#34495e;position:sticky;top:0;z-index:10}
+.nav-list{display:flex;list-style:none;overflow-x:auto}
+.nav-link{display:block;color:#fff;text-decoration:none;padding:12px 16px;border-bottom:3px solid transparent}
+.nav-link:hover,.nav-link.active{background:#2c3e50;border-bottom-color:#3498db}
+.content{padding:20px}
+.section{display:none}
+.section.active{display:block}
+.section h2{font-size:22px;color:#2c3e50;margin-bottom:16px;text-align:center;position:relative}
+.section h2:after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:80px;height:3px;background:linear-gradient(90deg,#3498db,#2980b9)}
+.input-area{margin:16px 0;display:grid;gap:12px}
+.input-area textarea{width:100%;min-height:100px;padding:10px;border:1px solid #e0e0e0;border-radius:8px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace}
+.input-area .actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:#3498db;color:#fff;border:none;border-radius:8px;padding:10px 14px;cursor:pointer}
+.btn.secondary{background:#7f8c8d}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:16px 0}
+.stat-card{background:linear-gradient(135deg,#f8f9fa 0%,#e9ecef 100%);border-radius:12px;padding:16px;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,.08);border-left:5px solid #3498db}
+.stat-card .stat-value{font-size:22px;font-weight:700;color:#2c3e50}
+.stat-card .stat-label{color:#7f8c8d;font-size:12px}
+.charts-container{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.chart-wrapper{background:#fff;border-radius:12px;padding:12px;box-shadow:0 5px 15px rgba(0,0,0,.06)}
+@media (max-width: 900px){.charts-container{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>测试数据洞察报告</h1>
+    <div class="subtitle">输入一串数字，快速查看统计与可视化</div>
+  </div>
+  <nav class="nav-bar">
+    <ul class="nav-list">
+      <li><a class="nav-link active" href="#overview" data-target="overview">概览</a></li>
+      <li><a class="nav-link" href="#charts" data-target="charts">图表</a></li>
+      <li><a class="nav-link" href="#problems" data-target="problems">诊断</a></li>
+    </ul>
+  </nav>
+  <main class="content">
+    <section id="overview" class="section active">
+      <h2>数据输入</h2>
+      <div class="input-area">
+        <textarea id="input" placeholder="用逗号、空格或换行分隔，例如：1,2,3,4,5"></textarea>
+        <div class="actions">
+          <button class="btn" id="analyze">分析</button>
+          <button class="btn secondary" id="fillDemo">填充示例</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="count">-</div><div class="stat-label">样本数</div></div>
+        <div class="stat-card"><div class="stat-value" id="min">-</div><div class="stat-label">最小值</div></div>
+        <div class="stat-card"><div class="stat-value" id="max">-</div><div class="stat-label">最大值</div></div>
+        <div class="stat-card"><div class="stat-value" id="mean">-</div><div class="stat-label">均值</div></div>
+        <div class="stat-card"><div class="stat-value" id="median">-</div><div class="stat-label">中位数</div></div>
+        <div class="stat-card"><div class="stat-value" id="std">-</div><div class="stat-label">标准差</div></div>
+      </div>
+    </section>
+    <section id="charts" class="section">
+      <h2>图表</h2>
+      <div class="charts-container">
+        <div class="chart-wrapper">
+          <div style="text-align:center;margin-bottom:8px;font-weight:700;color:#2c3e50">折线图（序列走势）</div>
+          <canvas id="lineChart" height="180"></canvas>
+        </div>
+        <div class="chart-wrapper">
+          <div style="text-align:center;margin-bottom:8px;font-weight:700;color:#2c3e50">直方图（分布）</div>
+          <canvas id="histChart" height="180"></canvas>
+        </div>
+      </div>
+    </section>
+    <section id="problems" class="section">
+      <h2>诊断</h2>
+      <ul id="diagnose" style="line-height:1.9;color:#34495e"></ul>
+    </section>
+  </main>
+</div>
+
+<script>
+function parseNumbers(text){
+  if(!text) return [];
+  return text
+    .split(/[^\-\d\.]+/)
+    .map(s=>s.trim())
+    .filter(Boolean)
+    .map(Number)
+    .filter(n=>Number.isFinite(n));
+}
+function stats(arr){
+  const n=arr.length; if(n===0) return {count:0,min:NaN,max:NaN,mean:NaN,median:NaN,std:NaN};
+  const sorted=[...arr].sort((a,b)=>a-b);
+  const sum=arr.reduce((a,b)=>a+b,0);
+  const mean=sum/n;
+  const median=n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2;
+  const variance=arr.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n;
+  const std=Math.sqrt(variance);
+  return {count:n,min:sorted[0],max:sorted[n-1],mean,median,std};
+}
+function format(x){
+  return Number.isFinite(x)?(Math.abs(x)>=1000?x.toFixed(0):x.toFixed(2)):"-";
+}
+function buildHistogram(data,bins=10){
+  if(data.length===0) return {labels:[],values:[]};
+  const min=Math.min(...data), max=Math.max(...data);
+  if(min===max) return {labels:[min.toString()],values:[data.length]};
+  const step=(max-min)/bins;
+  const edges=Array.from({length:bins+1},(_,i)=>min+i*step);
+  const values=Array.from({length:bins},()=>0);
+  for(const v of data){
+    let idx=Math.floor((v-min)/step); if(idx===bins) idx=bins-1; values[idx]++;
+  }
+  const labels=values.map((_,i)=>`${(edges[i]).toFixed(2)}–${(edges[i+1]).toFixed(2)}`);
+  return {labels,values};
+}
+const sections=document.querySelectorAll('.section');
+document.querySelectorAll('.nav-link').forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));
+    a.classList.add('active');
+    const id=a.getAttribute('data-target');
+    sections.forEach(s=>s.classList.toggle('active',s.id===id));
+  });
+});
+let lineChart,histChart;
+function ensureCharts(){
+  const lc=document.getElementById('lineChart').getContext('2d');
+  const hc=document.getElementById('histChart').getContext('2d');
+  if(!lineChart){
+    lineChart=new Chart(lc,{type:'line',data:{labels:[],datasets:[{label:'值',data:[],borderColor:'#3498db',backgroundColor:'rgba(52,152,219,.15)',tension:.3}]},options:{responsive:true,plugins:{legend:{display:false}}}});
+  }
+  if(!histChart){
+    histChart=new Chart(hc,{type:'bar',data:{labels:[],datasets:[{label:'频数',data:[],backgroundColor:'rgba(231,76,60,.6)'}]},options:{responsive:true,plugins:{legend:{display:false}}}});
+  }
+}
+function diagnose(data,s){
+  const issues=[];
+  if(s.count===0){issues.push('未检测到有效数字，请检查输入。');return issues}
+  if(s.count<5) issues.push('数据量较少，统计结果可能不稳定。');
+  if(s.std===0) issues.push('所有值相同，无波动。');
+  if(s.max>10*s.median) issues.push('存在远高于中位数的高值，可能为异常。');
+  if(s.min<0 && Math.max(...data)>0) issues.push('同时出现正负值，注意量纲与意义。');
+  return issues;
+}
+function renderDiagnose(list){
+  const ul=document.getElementById('diagnose');
+  ul.innerHTML='';
+  list.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+}
+function analyze(){
+  ensureCharts();
+  const data=parseNumbers(document.getElementById('input').value);
+  const s=stats(data);
+  document.getElementById('count').textContent=s.count;
+  document.getElementById('min').textContent=format(s.min);
+  document.getElementById('max').textContent=format(s.max);
+  document.getElementById('mean').textContent=format(s.mean);
+  document.getElementById('median').textContent=format(s.median);
+  document.getElementById('std').textContent=format(s.std);
+  lineChart.data.labels=data.map((_,i)=>i+1);
+  lineChart.data.datasets[0].data=data;
+  lineChart.update();
+  const hist=buildHistogram(data,10);
+  histChart.data.labels=hist.labels;
+  histChart.data.datasets[0].data=hist.values;
+  histChart.update();
+  renderDiagnose(diagnose(data,s));
+}
+document.getElementById('analyze').addEventListener('click',analyze);
+document.getElementById('fillDemo').addEventListener('click',()=>{
+  const demo=Array.from({length:60},(_,i)=>Math.round(50+20*Math.sin(i/6)+Math.random()*10));
+  document.getElementById('input').value=demo.join(', ');
+  analyze();
+});
+window.addEventListener('load',()=>{
+  const hash=decodeURIComponent(location.hash.replace(/^#/,''));
+  if(hash){document.getElementById('input').value=hash;}
+  analyze();
+});
+</script>
+</body>
+</html>
